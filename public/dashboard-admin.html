@@ -52,6 +52,33 @@
         </nav>
 
         <div class="container-fluid p-4">
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-muted">Total Auctions</h6>
+                <h3 id="admStatAuctions">0</h3>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-muted">Total Volume</h6>
+                <h3 class="text-success" id="admStatVolume">₹0</h3>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-muted">Active Users</h6>
+                <h3 id="admStatUsers">0</h3>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-muted">Pending Reviews</h6>
+                <h3 class="text-danger" id="admStatPending">0</h3>
+              </div>
+            </div>
+          </div>
+
           <h4 class="mb-3">Pending User Approvals</h4>
 
           <div class="card shadow-sm border-0">
@@ -82,10 +109,30 @@
     <script src="js/main.js"></script>
     <script>
       requireAuth("admin");
+      loadStats();
+
+      async function loadStats() {
+        try {
+          const res = await fetchWithAuth(`${API_URL}/stats/admin`);
+          if (res.ok) {
+            const s = await res.json();
+            document.getElementById("admStatAuctions").innerText =
+              s.totalAuctions;
+            document.getElementById("admStatVolume").innerText =
+              "₹" + s.tradeVolume;
+            document.getElementById("admStatUsers").innerText = s.activeUsers;
+            document.getElementById("admStatPending").innerText =
+              s.pendingUsers;
+            document.getElementById("pendingCount").innerText = s.pendingUsers;
+          }
+        } catch (e) {
+          console.error("Stats error", e);
+        }
+      }
 
       async function loadPendingUsers() {
         try {
-          const res = await fetch(`${API_URL}/admin/pending-users`);
+          const res = await fetchWithAuth(`${API_URL}/admin/pending-users`);
           const users = await res.json();
 
           document.getElementById("pendingCount").innerText = users.length;
@@ -125,7 +172,7 @@
 
       async function approveUser(id) {
         if (!confirm("Approve this user?")) return;
-        const res = await fetch(`${API_URL}/admin/approve/${id}`, {
+        const res = await fetchWithAuth(`${API_URL}/admin/approve/${id}`, {
           method: "PUT",
         });
         if (res.ok) loadPendingUsers();
@@ -133,7 +180,7 @@
 
       async function rejectUser(id) {
         if (!confirm("Reject (and delete) this user?")) return;
-        const res = await fetch(`${API_URL}/admin/reject/${id}`, {
+        const res = await fetchWithAuth(`${API_URL}/admin/reject/${id}`, {
           method: "DELETE",
         });
         if (res.ok) loadPendingUsers();

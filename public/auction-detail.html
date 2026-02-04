@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Auction Detail - ArecaAuction</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="bg-light">
+    <nav class="mb-4 navbar navbar-dark bg-success">
+      <div class="container">
+        <a class="navbar-brand" href="#" onclick="history.back()"
+          >&larr; Back to Dashboard</a
+        >
+      </div>
+    </nav>
+
+    <div class="container">
+      <div id="auctionDetail" class="p-4 shadow card">
+        <div class="text-center">Loading...</div>
+      </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const auctionId = urlParams.get("id");
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (!auctionId) {
+        alert("No auction ID provided");
+        window.location.href = "index.html";
+      }
+
+      async function loadDetail() {
+        try {
+          // We'll reuse the generic products endpoint or create a specific one
+          // Assuming we added getAuctionById to auction routes or similar
+          // For now, let's just fetch all and filter client-side if specific endpoint isn't exposed perfectly
+          // BUT better to add the route. Let's assume /api/products/:id works (we need to add it)
+          const res = await fetch(`${API_URL}/products/${auctionId}`);
+          if (!res.ok) throw new Error("Failed to load");
+          const product = await res.json();
+
+          let actionButton = "";
+          if (user.role === "trader") {
+            actionButton = `<button onclick="placeBid(${product.id})" class="btn btn-lg btn-success w-100">Place Bid</button>`;
+          } else if (user.role === "admin") {
+            actionButton = `<button onclick="terminateAuction(${product.id})" class="btn btn-lg btn-danger w-100">Terminate Auction</button>`;
+          }
+
+          document.getElementById("auctionDetail").innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img src="${product.image_url}" class="rounded img-fluid" alt="${product.name}">
+                        </div>
+                        <div class="col-md-6">
+                            <h2>${product.name}</h2>
+                            <span class="mb-3 badge bg-secondary">${product.quality}</span>
+                            
+                            <div class="p-3 mb-4 border rounded bg-light">
+                                <small class="text-muted">Current Highest Bid</small>
+                                <div class="display-4 fw-bold text-success">₹${product.current_bid}</div>
+                                <small>Base Price: ₹${product.base_price}</small>
+                            </div>
+
+                            ${actionButton}
+                        </div>
+                    </div>
+                `;
+        } catch (e) {
+          document.getElementById("auctionDetail").innerHTML =
+            '<div class="alert alert-danger">Auction not found.</div>';
+        }
+      }
+
+      async function terminateAuction(id) {
+        if (!confirm("Terminate this auction?")) return;
+        const res = await fetchWithAuth(`${API_URL}/admin/terminate/${id}`, {
+          method: "PUT",
+        });
+        if (res.ok) {
+          alert("Auction Terminated");
+          history.back();
+        }
+      }
+
+      // placeBid logic is already in dashboard-trader, could be moved to main.js to share
+      async function placeBid(id) {
+        const amount = prompt("Enter bid amount:");
+        if (!amount) return;
+        // reuse endpoint
+        await fetchWithAuth(`${API_URL}/bid`, {
+          method: "POST",
+          body: JSON.stringify({ productId: id, bidAmount: amount }),
+        });
+        loadDetail();
+      }
+
+      loadDetail();
+    </script>
+  </body>
+</html>

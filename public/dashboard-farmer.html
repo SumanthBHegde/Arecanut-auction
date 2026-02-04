@@ -64,26 +64,38 @@
     <script>
         const user = requireAuth('farmer');
         document.getElementById('userName').textContent = user.name;
+        
+        loadStats();
+        async function loadStats() {
+            try {
+                const res = await fetchWithAuth(`${API_URL}/stats/farmer`);
+                if(res.ok) {
+                    const stats = await res.json();
+                    document.getElementById('statTotal').innerText = stats.total;
+                    document.getElementById('statActive').innerText = stats.active;
+                    document.getElementById('statCompleted').innerText = stats.completed;
+                    document.getElementById('statRevenue').innerText = '₹' + stats.revenue;
+                }
+            } catch(e) { console.error('Stats load failed', e); }
+        }
 
         async function loadData() {
             try {
-                // Fetch only THIS user's auctions
-                // Since we don't have a specific 'my-auctions' endpoint implemented yet in vanilla controller
-                // We will reuse /api/products but ideally needs filtering on backend
-                const res = await fetch(`${API_URL}/products`); 
+                // Fetch only THIS user's auctions using protected endpoint
+                const res = await fetchWithAuth(`${API_URL}/farmer/my-auctions`); 
                 const allProducts = await res.json();
                 
                 // Client side filter for demo (in real app, server should filter by userId)
                 // Assuming currently all products are visible, we'll just show them
                 
-                const stats = {
-                    total: allProducts.length,
-                    active: allProducts.filter(p => !p.isClosed).length, // simplified logic
-                    completed: 0
-                };
+                // const stats = {
+                //    total: allProducts.length,
+                //    active: allProducts.filter(p => !p.isClosed).length, // simplified logic
+                //    completed: 0
+                // };
 
-                document.getElementById('statTotal').innerText = stats.total;
-                document.getElementById('statActive').innerText = stats.active;
+                // document.getElementById('statTotal').innerText = stats.total;
+                // document.getElementById('statActive').innerText = stats.active;
 
                 const list = document.getElementById('auctionList');
                 list.innerHTML = '';

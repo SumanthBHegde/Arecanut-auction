@@ -30,3 +30,16 @@ exports.rejectUser = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+exports.terminateAuction = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await db.query('UPDATE Auctions SET status = "terminated" WHERE id = ?', [
+      id,
+    ]);
+    res.json({ message: "Auction terminated successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to terminate auction." });
+  }
+};

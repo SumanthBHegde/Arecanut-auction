@@ -19,3 +19,22 @@ function logout() {
   localStorage.removeItem("user");
   window.location.href = "index.html";
 }
+
+async function fetchWithAuth(url, options = {}) {
+  const token = localStorage.getItem("token");
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401 || res.status === 403) {
+    alert("Session expired or unauthorized");
+    logout();
+  }
+  return res;
+}

@@ -2,20 +2,29 @@ const db = require("../config/db.config");
 
 exports.createAuction = async (req, res) => {
   try {
-    const { name, quality, basePrice, quantity } = req.body;
-    // In a real app, we get userId from the verified token (req.user.id)
-    // For now, we'll assume it's passed or handled by the auth middleware
+    const { name, quality, basePrice, quantity, location } = req.body;
+    const farmerId = req.user.id;
 
-    // Use default image for now since Cloudinary isn't set up in vanilla yet
+    // Use default image
     const imageUrl = "https://via.placeholder.com/300x200?text=Fresh+Arecanut";
 
+    // Mapped to existing Auctions table
     await db.query(
       `
-            INSERT INTO products (name, quality, base_price, current_bid, image_url, created_at)
-            VALUES (?, ?, ?, ?, ?, NOW())
+            INSERT INTO Auctions (variety, qualityGrade, basePrice, quantity, currentHighestBid, image, farmerId, location, endTime, status, createdAt, updatedAt)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY), 'active', NOW(), NOW())
         `,
-      [name, quality, basePrice, basePrice, imageUrl],
-    ); // current_bid starts at basePrice
+      [
+        name,
+        quality,
+        basePrice,
+        quantity,
+        basePrice,
+        imageUrl,
+        farmerId,
+        location || "Karnataka",
+      ],
+    );
 
     res.status(201).json({ message: "Auction created successfully" });
   } catch (err) {
@@ -26,10 +35,12 @@ exports.createAuction = async (req, res) => {
 };
 
 exports.getMyAuctions = async (req, res) => {
-  // In real implementation: WHERE farmer_id = req.user.id
   try {
+    const farmerId = req.user.id;
+    // Map output to expected frontend format using aliases
     const [rows] = await db.query(
-      "SELECT * FROM products ORDER BY created_at DESC",
+      "SELECT id, variety as name, qualityGrade as quality, basePrice as base_price, currentHighestBid as current_bid, image as image_url, status FROM Auctions WHERE farmerId = ? ORDER BY createdAt DESC",
+      [farmerId],
     );
     res.json(rows);
   } catch (err) {

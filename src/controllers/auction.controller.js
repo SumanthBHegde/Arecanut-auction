@@ -2,7 +2,10 @@ const db = require("../config/db.config");
 
 exports.getAllProducts = async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT * FROM products ORDER BY id DESC");
+    const [rows] = await db.query(`
+        SELECT id, variety as name, qualityGrade as quality, basePrice as base_price, 
+        currentHighestBid as current_bid, image as image_url, status, farmerId 
+        FROM Auctions WHERE status = 'active' ORDER BY id DESC`);
     res.json(rows);
   } catch (err) {
     console.error("Error fetching products:", err);
@@ -10,36 +13,55 @@ exports.getAllProducts = async (req, res) => {
   }
 };
 
+exports.getAuctionById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await db.query(
+      `
+            SELECT id, variety as name, qualityGrade as quality, basePrice as base_price, 
+            currentHighestBid as current_bid, image as image_url, status, farmerId 
+            FROM Auctions WHERE id = ?`,
+      [id],
+    );
+    if (rows.length === 0)
+      return res.status(404).json({ message: "Product not found" });
+    res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.placeBid = async (req, res) => {
   const { productId, bidAmount } = req.body;
+  const bidderId = req.user.id;
   try {
-    // Find product first
     const [products] = await db.query(
-      "SELECT current_bid, base_price FROM products WHERE id = ?",
+      "SELECT currentHighestBid, basePrice FROM Auctions WHERE id = ?",
       [productId],
     );
-
     if (products.length === 0)
       return res.status(404).json({ error: "Product not found" });
 
-    const product = products[0];
-    // Handle numeric conversion just in case
     const currentHighest = Math.max(
-      Number(product.current_bid) || 0,
-      Number(product.base_price) || 0,
+      Number(products[0].currentHighestBid),
+      Number(products[0].basePrice),
     );
-
-    if (Number(bidAmount) <= currentHighest) {
+    if (Number(bidAmount) <= currentHighest)
       return res
         .status(400)
         .json({ error: "Bid must be higher than current price" });
-    }
 
-    // Update bid
-    await db.query("UPDATE products SET current_bid = ? WHERE id = ?", [
-      bidAmount,
-      productId,
-    ]);
+    // Update Auctions and insert (existing) Bids table
+    await db.query(
+      "UPDATE Auctions SET currentHighestBid = ?, status = 'active', updatedAt = NOW() WHERE id = ?",
+      [bidAmount, productId],
+    );
+    // Stats efficiency
+    await db.query(
+      "INSERT INTO Bids (auctionId, traderId, amount, time, createdAt, updatedAt) VALUES (?, ?, ?, NOW(), NOW(), NOW())",
+      [productId, bidderId, bidAmount],
+    );
+
     res.json({ message: "Bid placed successfully!", newPrice: bidAmount });
   } catch (err) {
     console.error("Error placing bid:", err);

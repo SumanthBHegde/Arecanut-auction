@@ -17,6 +17,7 @@ app.use("/api", auctionRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/farmer", farmerRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/stats", require("./routes/stats.routes"));
 
 // Fallback for SPA-like navigation in index.html (if needed) or just redirect
 app.get("/", (req, res) => {

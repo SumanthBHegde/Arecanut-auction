@@ -39,6 +39,34 @@
         </div>
       </div>
 
+      <!-- Stats Row -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm border-0 bg-white">
+            <h6 class="text-muted">Bids Placed</h6>
+            <h3 id="tStatBids">0</h3>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm border-0 bg-white">
+            <h6 class="text-muted">Auctions Leading</h6>
+            <h3 class="text-primary" id="tStatLeading">0</h3>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm border-0 bg-white">
+            <h6 class="text-muted">Auctions Won</h6>
+            <h3 class="text-success" id="tStatWon">0</h3>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm border-0 bg-white">
+            <h6 class="text-muted">Total Spent</h6>
+            <h3 class="text-warning" id="tStatSpent">₹0</h3>
+          </div>
+        </div>
+      </div>
+
       <div id="auctionFeed" class="row">
         <div class="text-center">Loading...</div>
       </div>
@@ -48,6 +76,22 @@
     <script>
       const user = requireAuth("trader");
       document.getElementById("userName").innerText = user.name;
+      loadStats();
+
+      async function loadStats() {
+        try {
+          const res = await fetchWithAuth(`${API_URL}/stats/trader`);
+          if (res.ok) {
+            const s = await res.json();
+            document.getElementById("tStatBids").innerText = s.bidsPlaced;
+            document.getElementById("tStatLeading").innerText = s.leading;
+            document.getElementById("tStatWon").innerText = s.won;
+            document.getElementById("tStatSpent").innerText = "₹" + s.spent;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
 
       async function loadAuctions() {
         try {
@@ -89,9 +133,8 @@
 
       async function placeBid(id, amount) {
         try {
-          const res = await fetch(`${API_URL}/bid`, {
+          const res = await fetchWithAuth(`${API_URL}/bid`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ productId: id, bidAmount: amount }),
           });
           const data = await res.json();

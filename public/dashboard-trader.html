@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trader Dashboard - ArecaAuction</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-dark bg-success mb-4">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="#">ArecaAuction Trader</a>
+        <div class="d-flex gap-3 text-white align-items-center">
+          <span id="userName">User</span>
+          <button onclick="logout()" class="btn btn-sm btn-outline-light">
+            Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Active Auctions</h2>
+        <div class="d-flex gap-2">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search location..."
+          />
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search variety..."
+          />
+        </div>
+      </div>
+
+      <div id="auctionFeed" class="row">
+        <div class="text-center">Loading...</div>
+      </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+      const user = requireAuth("trader");
+      document.getElementById("userName").innerText = user.name;
+
+      async function loadAuctions() {
+        try {
+          const res = await fetch(`${API_URL}/products`);
+          const products = await res.json();
+
+          const feed = document.getElementById("auctionFeed");
+          feed.innerHTML = "";
+
+          products.forEach((p) => {
+            feed.innerHTML += `
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 shadow-sm border-0">
+                                <img src="${p.image_url || "https://via.placeholder.com/300x200"}" class="card-img-top" style="height:200px; object-fit:cover">
+                                <div class="card-body">
+                                    <h5 class="card-title">${p.name}</h5>
+                                    <span class="badge bg-secondary mb-2">${p.quality}</span>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <div>
+                                            <small class="text-muted">Current Bid</small>
+                                            <div class="text-success fw-bold fs-5">₹${p.current_bid}</div>
+                                        </div>
+                                        <button class="btn btn-outline-success" onclick="openBidModal(${p.id})">Place Bid</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+          });
+        } catch (e) {
+          feed.innerHTML = "Error loading auctions.";
+        }
+      }
+
+      function openBidModal(id) {
+        const amount = prompt("Enter your bid amount:");
+        if (amount) placeBid(id, amount);
+      }
+
+      async function placeBid(id, amount) {
+        try {
+          const res = await fetch(`${API_URL}/bid`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ productId: id, bidAmount: amount }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            alert("Bid Placed!");
+            loadAuctions();
+          } else {
+            alert(data.error);
+          }
+        } catch (e) {
+          alert("Error");
+        }
+      }
+
+      loadAuctions();
+    </script>
+  </body>
+</html>

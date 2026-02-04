@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - ArecaAuction</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light py-5">
+    <div class="container d-flex justify-content-center">
+      <div
+        class="card shadow-lg p-4 border-0"
+        style="max-width: 500px; width: 100%"
+      >
+        <div class="card-body">
+          <h2 class="text-center fw-bold text-success mb-4">Create Account</h2>
+
+          <div id="alertBox" class="alert alert-danger d-none"></div>
+
+          <form id="registerForm">
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <input type="email" id="email" class="form-control" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">I am a</label>
+              <select id="role" class="form-select">
+                <option value="farmer">Farmer</option>
+                <option value="trader">Trader</option>
+              </select>
+            </div>
+
+            <!-- Conditional Fields -->
+            <div id="farmerFields" class="mb-3">
+              <label class="form-label">Farm Location</label>
+              <input type="text" id="farmLocation" class="form-control" />
+            </div>
+
+            <div id="traderFields" class="mb-4 d-none">
+              <label class="form-label">APMC License Number</label>
+              <input type="text" id="apmcLicense" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+              Register
+            </button>
+          </form>
+
+          <p class="text-center mt-3 text-secondary">
+            Already have an account?
+            <a
+              href="login.html"
+              class="text-warning fw-bold text-decoration-none"
+              >Login</a
+            >
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Toggle fields based on role
+      document.getElementById("role").addEventListener("change", function () {
+        const role = this.value;
+        if (role === "farmer") {
+          document.getElementById("farmerFields").classList.remove("d-none");
+          document.getElementById("traderFields").classList.add("d-none");
+        } else {
+          document.getElementById("farmerFields").classList.add("d-none");
+          document.getElementById("traderFields").classList.remove("d-none");
+        }
+      });
+
+      // Handle Registration
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const alertBox = document.getElementById("alertBox");
+
+          const formData = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+            role: document.getElementById("role").value,
+          };
+
+          if (formData.role === "farmer") {
+            formData.farmLocation =
+              document.getElementById("farmLocation").value;
+          } else {
+            formData.apmcLicense = document.getElementById("apmcLicense").value;
+          }
+
+          try {
+            const response = await fetch("/api/auth/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              alert("Registration successful! Please login.");
+              window.location.href = "login.html";
+            } else {
+              alertBox.textContent = data.message || "Registration failed";
+              alertBox.classList.remove("d-none");
+            }
+          } catch (error) {
+            alertBox.textContent = "Server connection failed";
+            alertBox.classList.remove("d-none");
+          }
+        });
+    </script>
+  </body>
+</html>

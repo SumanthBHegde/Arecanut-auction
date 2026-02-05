@@ -26,6 +26,9 @@ exports.createAuction = async (req, res) => {
       ? new Date(endTime)
       : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
+    console.log("Creating auction with endTime:", auctionEndTime);
+    console.log("Current time:", new Date());
+
     // Mapped to existing Auctions table
     await db.query(
       `
@@ -58,7 +61,7 @@ exports.getMyAuctions = async (req, res) => {
     const farmerId = req.user.id;
     // Map output to expected frontend format using aliases
     const [rows] = await db.query(
-      "SELECT id, variety as name, qualityGrade as quality, basePrice as base_price, currentHighestBid as current_bid, image as image_url, status FROM Auctions WHERE farmerId = ? ORDER BY createdAt DESC",
+      "SELECT id, variety as name, variety, qualityGrade as quality, qualityGrade, basePrice as base_price, quantity, location, endTime, currentHighestBid as current_bid, image as image_url, status FROM Auctions WHERE farmerId = ? ORDER BY createdAt DESC",
       [farmerId],
     );
     res.json(rows);

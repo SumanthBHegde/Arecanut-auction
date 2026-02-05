@@ -428,6 +428,10 @@
         if (!endTime) return "EXPIRED";
         const now = new Date();
         const end = new Date(endTime);
+
+        // Check if date is valid
+        if (isNaN(end.getTime())) return "EXPIRED";
+
         const hoursLeft = (end - now) / (1000 * 60 * 60);
 
         if (hoursLeft <= 0) return "EXPIRED";

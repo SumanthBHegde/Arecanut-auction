@@ -3,8 +3,9 @@ const db = require("../config/db.config");
 exports.getAllProducts = async (req, res) => {
   try {
     const [rows] = await db.query(`
-        SELECT id, variety as name, qualityGrade as quality, basePrice as base_price, 
-        currentHighestBid as current_bid, image as image_url, status, farmerId 
+        SELECT id, variety, variety as name, qualityGrade, qualityGrade as quality, qualityGrade as quality_grade,
+        basePrice as base_price, quantity, location, endTime, endTime as end_time,
+        currentHighestBid as current_bid, image as image_url, status, farmerId as farmer_id 
         FROM Auctions WHERE status = 'active' ORDER BY id DESC`);
     res.json(rows);
   } catch (err) {
@@ -18,8 +19,9 @@ exports.getAuctionById = async (req, res) => {
     const { id } = req.params;
     const [rows] = await db.query(
       `
-            SELECT id, variety as name, qualityGrade as quality, basePrice as base_price, 
-            currentHighestBid as current_bid, image as image_url, status, farmerId 
+            SELECT id, variety, variety as name, qualityGrade, qualityGrade as quality, qualityGrade as quality_grade,
+            basePrice as base_price, quantity, location, endTime, endTime as end_time,
+            currentHighestBid as current_bid, image as image_url, status, farmerId as farmer_id 
             FROM Auctions WHERE id = ?`,
       [id],
     );

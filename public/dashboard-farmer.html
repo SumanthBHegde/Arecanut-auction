@@ -175,6 +175,9 @@
           const res = await fetchWithAuth(`${API_URL}/farmer/my-auctions`);
           allAuctions = await res.json();
 
+          console.log("Loaded auctions:", allAuctions);
+          console.log("Current time:", new Date());
+
           updateStats();
           renderAuctions();
 
@@ -235,8 +238,33 @@
           };
         }
 
+        // Handle both endTime and end_time fields
+        const endTimeValue = auction.endTime || auction.end_time;
+
+        if (!endTimeValue) {
+          return {
+            class: "status-live",
+            badge: "badge-live",
+            text: "LIVE",
+            icon: "🟢",
+            timeRemaining: "Time not set",
+          };
+        }
+
         const now = new Date();
-        const endTime = new Date(auction.endTime);
+        const endTime = new Date(endTimeValue);
+
+        // Check if date is valid
+        if (isNaN(endTime.getTime())) {
+          return {
+            class: "status-live",
+            badge: "badge-live",
+            text: "LIVE",
+            icon: "🟢",
+            timeRemaining: "Time not set",
+          };
+        }
+
         const hoursRemaining = (endTime - now) / (1000 * 60 * 60);
 
         if (hoursRemaining <= 0) {
@@ -294,7 +322,11 @@
           list.innerHTML = filtered
             .map((auction) => {
               const status = getAuctionStatus(auction);
-              const endDate = new Date(auction.endTime).toLocaleString();
+              const endTimeValue = auction.endTime || auction.end_time;
+              const endDate =
+                endTimeValue && !isNaN(new Date(endTimeValue).getTime())
+                  ? new Date(endTimeValue).toLocaleString()
+                  : "Not set";
 
               return `
                         <div class="col-md-4">
@@ -303,9 +335,9 @@
                                     <div>
                                         <h5 class="fw-bold mb-1">${auction.name || auction.variety}</h5>
                                         <div class="d-flex gap-2 text-muted small">
-                                            <span><i class="fas fa-box"></i> ${auction.quantity} KG</span>
+                                            <span><i class="fas fa-box"></i> ${auction.quantity || 0} KG</span>
                                             <span>•</span>
-                                            <span><i class="fas fa-award"></i> Grade ${auction.quality || auction.qualityGrade}</span>
+                                            <span><i class="fas fa-award"></i> Grade ${auction.quality || auction.qualityGrade || "N/A"}</span>
                                         </div>
                                     </div>
                                     <span class="${status.badge}">${status.icon} ${status.text}</span>

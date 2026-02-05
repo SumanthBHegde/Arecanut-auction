@@ -88,6 +88,7 @@
                 class="form-control"
                 required
               />
+              <small class="text-muted">Select a future date and time</small>
             </div>
 
             <!-- Image -->
@@ -113,10 +114,36 @@
     <script>
       requireAuth("farmer");
 
+      // Set minimum datetime to now and default to 7 days from now
+      const endTimeInput = document.getElementById("endTime");
+      const now = new Date();
+      const sevenDaysLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+      // Format dates for datetime-local input (YYYY-MM-DDTHH:MM)
+      const formatDateTime = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      };
+
+      endTimeInput.min = formatDateTime(now);
+      endTimeInput.value = formatDateTime(sevenDaysLater);
+
       document
         .getElementById("createAuctionForm")
         .addEventListener("submit", async (e) => {
           e.preventDefault();
+
+          const endTimeValue = document.getElementById("endTime").value;
+
+          // Validate that end time is in the future
+          if (new Date(endTimeValue) <= new Date()) {
+            alert("Auction end time must be in the future!");
+            return;
+          }
 
           const data = {
             variety: document.getElementById("variety").value,
@@ -124,9 +151,11 @@
             qualityGrade: document.getElementById("qualityGrade").value,
             location: document.getElementById("location").value,
             basePrice: document.getElementById("basePrice").value,
-            endTime: document.getElementById("endTime").value,
+            endTime: endTimeValue,
             image: document.getElementById("image").value,
           };
+
+          console.log("Submitting auction data:", data);
 
           try {
             const res = await fetchWithAuth(
@@ -145,7 +174,12 @@
               alert("Auction Created Successfully!");
               window.location.href = "dashboard-farmer.html";
             } else {
-              alert("Failed to create auction");
+              const errorData = await res.json();
+              console.error("Server error:", errorData);
+              alert(
+                "Failed to create auction: " +
+                  (errorData.message || "Unknown error"),
+              );
             }
           } catch (err) {
             console.error(err);

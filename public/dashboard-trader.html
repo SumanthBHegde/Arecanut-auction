@@ -182,6 +182,9 @@
           const products = await res.json();
           allAuctions = products;
 
+          console.log("Loaded auctions (trader):", allAuctions);
+          console.log("Current time:", new Date());
+
           // Update active count
           const activeCount = products.filter(
             (p) => getAuctionStatus(p.end_time) === "LIVE",
@@ -204,6 +207,10 @@
         if (!endTime) return "EXPIRED";
         const now = new Date();
         const end = new Date(endTime);
+
+        // Check if date is valid
+        if (isNaN(end.getTime())) return "EXPIRED";
+
         const hoursLeft = (end - now) / (1000 * 60 * 60);
 
         if (hoursLeft <= 0) return "EXPIRED";
@@ -215,6 +222,10 @@
         if (!endTime) return "Ended";
         const now = new Date();
         const end = new Date(endTime);
+
+        // Check if date is valid
+        if (isNaN(end.getTime())) return "Ended";
+
         const diff = end - now;
 
         if (diff <= 0) return "Ended";

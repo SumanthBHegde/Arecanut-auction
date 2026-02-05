@@ -2,9 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trader Dashboard - ArecaAuction</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
@@ -23,52 +34,119 @@
     </nav>
 
     <div class="container">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Active Auctions</h2>
-        <div class="d-flex gap-2">
-          <input
-            type="text"
-            class="form-control"
-            placeholder="Search location..."
-          />
-          <input
-            type="text"
-            class="form-control"
-            placeholder="Search variety..."
-          />
+      <div
+        class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3"
+      >
+        <div>
+          <h2 class="font-heading fw-bold mb-0">Browse Auctions</h2>
+          <p class="text-muted small mb-0 mt-1">
+            <span id="activeCount">0</span> live auctions available
+          </p>
+        </div>
+        <div
+          class="d-flex gap-2 flex-grow-1 flex-md-grow-0"
+          style="max-width: 500px"
+        >
+          <div class="position-relative flex-fill">
+            <i
+              class="fas fa-search position-absolute"
+              style="
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #9ca3af;
+              "
+            ></i>
+            <input
+              type="text"
+              id="locationFilter"
+              class="form-control ps-5"
+              placeholder="Search by location..."
+              onkeyup="filterAuctions()"
+            />
+          </div>
+          <div class="position-relative flex-fill">
+            <i
+              class="fas fa-filter position-absolute"
+              style="
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #9ca3af;
+              "
+            ></i>
+            <input
+              type="text"
+              id="varietyFilter"
+              class="form-control ps-5"
+              placeholder="Search by variety..."
+              onkeyup="filterAuctions()"
+            />
+          </div>
         </div>
       </div>
 
-      <!-- Stats Row -->
-      <div class="row mb-4">
+      <!-- Stats Cards -->
+      <div class="row g-3 mb-4">
         <div class="col-md-3">
-          <div class="card p-3 shadow-sm border-0 bg-white">
-            <h6 class="text-muted">Bids Placed</h6>
-            <h3 id="tStatBids">0</h3>
+          <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="stat-label">Bids Placed</span>
+              <div class="stat-icon bg-primary-subtle">
+                <i class="fas fa-gavel"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="tStatBids">0</div>
           </div>
         </div>
         <div class="col-md-3">
-          <div class="card p-3 shadow-sm border-0 bg-white">
-            <h6 class="text-muted">Auctions Leading</h6>
-            <h3 class="text-primary" id="tStatLeading">0</h3>
+          <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="stat-label">Leading Auctions</span>
+              <div class="stat-icon bg-success-subtle">
+                <i class="fas fa-trophy"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="tStatLeading">0</div>
           </div>
         </div>
         <div class="col-md-3">
-          <div class="card p-3 shadow-sm border-0 bg-white">
-            <h6 class="text-muted">Auctions Won</h6>
-            <h3 class="text-success" id="tStatWon">0</h3>
+          <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="stat-label">Auctions Won</span>
+              <div class="stat-icon bg-warning-subtle">
+                <i class="fas fa-medal"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="tStatWon">0</div>
           </div>
         </div>
         <div class="col-md-3">
-          <div class="card p-3 shadow-sm border-0 bg-white">
-            <h6 class="text-muted">Total Spent</h6>
-            <h3 class="text-warning" id="tStatSpent">₹0</h3>
+          <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="stat-label">Total Spent</span>
+              <div class="stat-icon bg-info-subtle">
+                <i class="fas fa-rupee-sign"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="tStatSpent">₹0</div>
           </div>
         </div>
       </div>
 
-      <div id="auctionFeed" class="row">
-        <div class="text-center">Loading...</div>
+      <!-- Auction Grid -->
+      <div id="auctionFeed" class="row g-3">
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border-custom"></div>
+          <p class="text-muted mt-2">Loading auctions...</p>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="text-center py-5 d-none">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No auctions found</h5>
+        <p class="text-muted">Try adjusting your search filters</p>
       </div>
     </div>
 
@@ -76,7 +154,11 @@
     <script>
       const user = requireAuth("trader");
       document.getElementById("userName").innerText = user.name;
+
+      let allAuctions = [];
+
       loadStats();
+      loadAuctions();
 
       async function loadStats() {
         try {
@@ -96,39 +178,166 @@
       async function loadAuctions() {
         try {
           const res = await fetch(`${API_URL}/products`);
+          if (!res.ok) throw new Error("Failed to fetch");
           const products = await res.json();
+          allAuctions = products;
 
-          const feed = document.getElementById("auctionFeed");
-          feed.innerHTML = "";
+          // Update active count
+          const activeCount = products.filter(
+            (p) => getAuctionStatus(p.end_time) === "LIVE",
+          ).length;
+          document.getElementById("activeCount").innerText = activeCount;
 
-          products.forEach((p) => {
-            feed.innerHTML += `
-                        <div class="col-md-4 mb-4">
-                            <div class="card h-100 shadow-sm border-0">
-                                <img src="${p.image_url || "https://via.placeholder.com/300x200"}" class="card-img-top" style="height:200px; object-fit:cover">
-                                <div class="card-body">
-                                    <h5 class="card-title">${p.name}</h5>
-                                    <span class="badge bg-secondary mb-2">${p.quality}</span>
-                                    <div class="d-flex justify-content-between align-items-center mt-3">
-                                        <div>
-                                            <small class="text-muted">Current Bid</small>
-                                            <div class="text-success fw-bold fs-5">₹${p.current_bid}</div>
-                                        </div>
-                                        <button class="btn btn-outline-success" onclick="openBidModal(${p.id})">Place Bid</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-          });
+          renderAuctions();
         } catch (e) {
-          feed.innerHTML = "Error loading auctions.";
+          console.error(e);
+          document.getElementById("auctionFeed").innerHTML = `
+            <div class="col-12 text-center py-5 text-danger">
+              <i class="fas fa-exclamation-circle fa-3x mb-3"></i>
+              <p>Error loading auctions. Please try again later.</p>
+            </div>
+          `;
         }
       }
 
+      function getAuctionStatus(endTime) {
+        if (!endTime) return "EXPIRED";
+        const now = new Date();
+        const end = new Date(endTime);
+        const hoursLeft = (end - now) / (1000 * 60 * 60);
+
+        if (hoursLeft <= 0) return "EXPIRED";
+        if (hoursLeft <= 24) return "CLOSING SOON";
+        return "LIVE";
+      }
+
+      function getTimeRemaining(endTime) {
+        if (!endTime) return "Ended";
+        const now = new Date();
+        const end = new Date(endTime);
+        const diff = end - now;
+
+        if (diff <= 0) return "Ended";
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor(
+          (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+        );
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+        if (days > 0) return `${days}d ${hours}h left`;
+        if (hours > 0) return `${hours}h ${minutes}m left`;
+        return `${minutes}m left`;
+      }
+
+      function filterAuctions() {
+        renderAuctions();
+      }
+
+      function renderAuctions() {
+        const locationFilter = document
+          .getElementById("locationFilter")
+          .value.toLowerCase();
+        const varietyFilter = document
+          .getElementById("varietyFilter")
+          .value.toLowerCase();
+
+        let filtered = allAuctions.filter((auction) => {
+          const matchLocation =
+            !locationFilter ||
+            (auction.location &&
+              auction.location.toLowerCase().includes(locationFilter));
+          const matchVariety =
+            !varietyFilter ||
+            (auction.variety &&
+              auction.variety.toLowerCase().includes(varietyFilter));
+          return matchLocation && matchVariety;
+        });
+
+        const feed = document.getElementById("auctionFeed");
+        const emptyState = document.getElementById("emptyState");
+
+        if (filtered.length === 0) {
+          feed.innerHTML = "";
+          feed.classList.add("d-none");
+          emptyState.classList.remove("d-none");
+          return;
+        }
+
+        feed.classList.remove("d-none");
+        emptyState.classList.add("d-none");
+        feed.innerHTML = "";
+
+        filtered.forEach((auction) => {
+          const status = getAuctionStatus(auction.end_time);
+          const timeRemaining = getTimeRemaining(auction.end_time);
+          const statusClass =
+            status === "LIVE"
+              ? "status-live"
+              : status === "CLOSING SOON"
+                ? "status-closing-soon"
+                : "status-closed";
+
+          feed.innerHTML += `
+            <div class="col-md-4">
+              <div class="auction-card ${statusClass}">
+                <div class="position-relative">
+                  <img src="${auction.image_url || "https://via.placeholder.com/400x250?text=Arecanut"}" 
+                       class="auction-image" 
+                       alt="${auction.variety || auction.name}">
+                  <span class="badge-${statusClass.replace("status-", "")} position-absolute" style="top: 12px; right: 12px;">
+                    ${status}
+                  </span>
+                </div>
+                <div class="auction-content">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="mb-0 fw-bold">${auction.variety || auction.name}</h5>
+                    <span class="badge bg-light text-dark">${auction.quality_grade || auction.quality}</span>
+                  </div>
+                  
+                  <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>${auction.location || "Location not specified"}</span>
+                  </div>
+                  
+                  <div class="d-flex align-items-center gap-2 mb-3 text-muted small">
+                    <i class="fas fa-clock"></i>
+                    <span>${timeRemaining}</span>
+                  </div>
+                  
+                  <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <div>
+                      <div class="text-muted small">Current Bid</div>
+                      <div class="fw-bold text-success fs-5">₹${auction.current_bid || auction.base_price}/Qtl</div>
+                    </div>
+                    <button 
+                      class="btn ${status === "EXPIRED" ? "btn-secondary" : "btn-primary"}" 
+                      onclick="openBidModal(${auction.id})"
+                      ${status === "EXPIRED" ? "disabled" : ""}>
+                      <i class="fas fa-gavel me-1"></i>
+                      ${status === "EXPIRED" ? "Closed" : "Place Bid"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
       function openBidModal(id) {
-        const amount = prompt("Enter your bid amount:");
-        if (amount) placeBid(id, amount);
+        const auction = allAuctions.find((a) => a.id === id);
+        if (!auction) return;
+
+        const currentBid = auction.current_bid || auction.base_price;
+        const minBid = parseFloat(currentBid) + 1;
+
+        const amount = prompt(`Enter your bid amount (Minimum: ₹${minBid}):`);
+        if (amount && parseFloat(amount) >= minBid) {
+          placeBid(id, amount);
+        } else if (amount) {
+          alert(`Bid must be at least ₹${minBid}`);
+        }
       }
 
       async function placeBid(id, amount) {
@@ -139,17 +348,17 @@
           });
           const data = await res.json();
           if (res.ok) {
-            alert("Bid Placed!");
-            loadAuctions();
+            alert("Bid placed successfully!");
+            await loadAuctions();
+            await loadStats();
           } else {
-            alert(data.error);
+            alert(data.error || "Failed to place bid");
           }
         } catch (e) {
-          alert("Error");
+          console.error(e);
+          alert("Error placing bid. Please try again.");
         }
       }
-
-      loadAuctions();
     </script>
   </body>
 </html>

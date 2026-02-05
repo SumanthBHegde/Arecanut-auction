@@ -22,65 +22,84 @@
       <div class="p-4 shadow card" style="max-width: 600px; width: 100%">
         <h3 class="mb-4">Create New Auction Lot</h3>
         <form id="createAuctionForm">
-          <div class="mb-3">
-            <label class="form-label">Product Name / Variety</label>
-            <input
-              type="text"
-              id="name"
-              class="form-control"
-              placeholder="e.g. Shivamogga Saraku from Shimoga"
-              required
-            />
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Location (Town/City)</label>
-            <input
-              type="text"
-              id="location"
-              class="form-control"
-              placeholder="e.g. Shivamogga"
-              required
-            />
-          </div>
-
-          <div class="row">
-            <div class="mb-3 col-md-6">
-              <label class="form-label">Quality Grade</label>
-              <select id="quality" class="form-select">
-                <option value="Grade A">Grade A (Premium)</option>
-                <option value="Grade B">Grade B (Standard)</option>
-                <option value="Grade C">Grade C (Mixed)</option>
-              </select>
+          <div class="row g-3">
+            <!-- Variety & Quantity -->
+            <div class="col-md-6">
+              <label class="form-label">Arecanut Variety</label>
+              <input
+                type="text"
+                id="variety"
+                class="form-control"
+                placeholder="e.g. Rashi"
+                required
+              />
             </div>
-            <div class="mb-3 col-md-6">
-              <label class="form-label">Quantity (Quintals)</label>
+            <div class="col-md-6">
+              <label class="form-label">Quantity (kg)</label>
               <input
                 type="number"
                 id="quantity"
                 class="form-control"
-                placeholder="10"
+                placeholder="e.g. 100"
                 required
               />
             </div>
-          </div>
 
-          <div class="mb-3">
-            <label class="form-label">Base Price (Per Quintal)</label>
-            <div class="input-group">
-              <span class="input-group-text">₹</span>
+            <!-- Quality & Location -->
+            <div class="col-md-6">
+              <label class="form-label">Quality Grade</label>
+              <select id="qualityGrade" class="form-select" required>
+                <option value="">Select Grade</option>
+                <option value="A+">A+ (Export Quality)</option>
+                <option value="A">A (Premium)</option>
+                <option value="B">B (Standard)</option>
+                <option value="C">C (Low)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">APMC Location</label>
               <input
-                type="number"
-                id="basePrice"
+                type="text"
+                id="location"
+                class="form-control"
+                placeholder="e.g. Shimoga"
+                required
+              />
+            </div>
+
+            <!-- Price & Time -->
+            <div class="col-md-6">
+              <label class="form-label">Base Price (per kg)</label>
+              <div class="input-group">
+                <span class="input-group-text">₹</span>
+                <input
+                  type="number"
+                  id="basePrice"
+                  class="form-control"
+                  required
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Auction End Time</label>
+              <input
+                type="datetime-local"
+                id="endTime"
                 class="form-control"
                 required
               />
             </div>
-          </div>
 
-          <div class="alert alert-info small">
-            Note: Image upload is disabled in this version. A default
-            placeholder will be used.
+            <!-- Image -->
+            <div class="col-12">
+              <label class="form-label">Image URL (Optional)</label>
+              <input
+                type="url"
+                id="image"
+                class="form-control"
+                placeholder="https://example.com/image.jpg"
+              />
+            </div>
           </div>
 
           <button type="submit" class="py-2 btn btn-success w-100">
@@ -100,11 +119,13 @@
           e.preventDefault();
 
           const data = {
-            name: document.getElementById("name").value,
-            location: document.getElementById("location").value,
-            quality: document.getElementById("quality").value,
+            variety: document.getElementById("variety").value,
             quantity: document.getElementById("quantity").value,
+            qualityGrade: document.getElementById("qualityGrade").value,
+            location: document.getElementById("location").value,
             basePrice: document.getElementById("basePrice").value,
+            endTime: document.getElementById("endTime").value,
+            image: document.getElementById("image").value,
           };
 
           try {

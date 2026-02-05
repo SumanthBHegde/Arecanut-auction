@@ -2,104 +2,268 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard - ArecaAuction</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
     <style>
-      .sidebar {
-        min-height: 100vh;
-        background: #2c3e50;
-        color: white;
+      .tab-button {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        background: transparent;
+        color: #6b7280;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
       }
-      .nav-link {
-        color: rgba(255, 255, 255, 0.8);
+      .tab-button:hover {
+        color: var(--primary-color);
       }
-      .nav-link:hover,
-      .nav-link.active {
-        color: white;
-        background: rgba(255, 255, 255, 0.1);
+      .tab-button.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+      }
+      .tab-content-section {
+        display: none;
+      }
+      .tab-content-section.active {
+        display: block;
       }
     </style>
   </head>
   <body>
-    <div class="d-flex">
-      <!-- Sidebar -->
-      <div class="sidebar p-3 d-none d-md-block" style="width: 250px">
-        <h4 class="mb-4 text-center">Admin Panel</h4>
-        <ul class="nav flex-column gap-2">
-          <li class="nav-item">
-            <a href="#" class="nav-link active">Overview</a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link"
-              >Pending Approvals
-              <span class="badge bg-danger ms-2" id="pendingCount">0</span></a
-            >
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link" onclick="logout()">Logout</a>
-          </li>
-        </ul>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container-fluid">
+        <a
+          class="navbar-brand font-heading fw-bold fs-4"
+          href="index.html"
+          style="color: var(--primary-color)"
+        >
+          ArecaAuction
+        </a>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted">Welcome, Admin</span>
+          <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-1"></i> Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+      <!-- Header with Tabs -->
+      <div class="mb-4">
+        <h2 class="font-heading fw-bold mb-3">Admin Dashboard</h2>
+        <div class="d-flex gap-2 border-bottom">
+          <button class="tab-button active" onclick="switchTab('overview')">
+            <i class="fas fa-chart-line me-2"></i>Overview
+          </button>
+          <button class="tab-button" onclick="switchTab('users')">
+            <i class="fas fa-users me-2"></i>User Approvals
+            <span class="badge bg-danger ms-2" id="pendingBadge">0</span>
+          </button>
+          <button class="tab-button" onclick="switchTab('auctions')">
+            <i class="fas fa-gavel me-2"></i>Auctions
+          </button>
+          <button class="tab-button" onclick="switchTab('transactions')">
+            <i class="fas fa-exchange-alt me-2"></i>Transactions
+          </button>
+        </div>
       </div>
 
-      <!-- Content -->
-      <div class="flex-grow-1 bg-light">
-        <nav class="navbar navbar-light bg-white shadow-sm px-4">
-          <span class="navbar-brand mb-0 h1">Dashboard</span>
-          <span class="text-secondary">Welcome, Admin</span>
-        </nav>
+      <!-- Overview Tab -->
+      <div id="overview-tab" class="tab-content-section active">
+        <!-- Stats Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div
+                class="d-flex align-items-center justify-content-between mb-2"
+              >
+                <span class="stat-label">Total Auctions</span>
+                <div class="stat-icon bg-primary-subtle">
+                  <i class="fas fa-gavel"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="admStatAuctions">0</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div
+                class="d-flex align-items-center justify-content-between mb-2"
+              >
+                <span class="stat-label">Trade Volume</span>
+                <div class="stat-icon bg-success-subtle">
+                  <i class="fas fa-rupee-sign"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="admStatVolume">₹0</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div
+                class="d-flex align-items-center justify-content-between mb-2"
+              >
+                <span class="stat-label">Active Users</span>
+                <div class="stat-icon bg-info-subtle">
+                  <i class="fas fa-users"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="admStatUsers">0</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div
+                class="d-flex align-items-center justify-content-between mb-2"
+              >
+                <span class="stat-label">Pending Reviews</span>
+                <div class="stat-icon bg-warning-subtle">
+                  <i class="fas fa-clock"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="admStatPending">0</div>
+            </div>
+          </div>
+        </div>
 
-        <div class="container-fluid p-4">
-          <div class="row mb-4">
-            <div class="col-md-3">
-              <div class="card p-3 shadow-sm border-0">
-                <h6 class="text-muted">Total Auctions</h6>
-                <h3 id="admStatAuctions">0</h3>
+        <!-- Recent Activity -->
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="fw-bold mb-3">
+              <i class="fas fa-chart-bar text-primary me-2"></i>
+              Recent Activity
+            </h5>
+            <p class="text-muted">Platform overview and statistics</p>
+            <div class="row g-3 mt-3">
+              <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                  <div class="text-muted small">Total Farmers</div>
+                  <div class="fs-4 fw-bold" id="totalFarmers">0</div>
+                </div>
               </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card p-3 shadow-sm border-0">
-                <h6 class="text-muted">Total Volume</h6>
-                <h3 class="text-success" id="admStatVolume">₹0</h3>
+              <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                  <div class="text-muted small">Total Traders</div>
+                  <div class="fs-4 fw-bold" id="totalTraders">0</div>
+                </div>
               </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card p-3 shadow-sm border-0">
-                <h6 class="text-muted">Active Users</h6>
-                <h3 id="admStatUsers">0</h3>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card p-3 shadow-sm border-0">
-                <h6 class="text-muted">Pending Reviews</h6>
-                <h3 class="text-danger" id="admStatPending">0</h3>
+              <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                  <div class="text-muted small">Total Bids</div>
+                  <div class="fs-4 fw-bold" id="totalBids">0</div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          <h4 class="mb-3">Pending User Approvals</h4>
+      <!-- User Approvals Tab -->
+      <div id="users-tab" class="tab-content-section">
+        <div
+          class="alert alert-info d-flex align-items-center mb-4"
+          id="pendingAlert"
+        >
+          <i class="fas fa-info-circle me-2"></i>
+          <span id="pendingMessage">Loading pending approvals...</span>
+        </div>
 
-          <div class="card shadow-sm border-0">
-            <div class="card-body p-0">
-              <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                  <thead class="bg-light">
-                    <tr>
-                      <th class="ps-4">Name</th>
-                      <th>Role</th>
-                      <th>Details (License/Location)</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="usersTable">
-                    <tr>
-                      <td colspan="4" class="text-center py-4">Loading...</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-light">
+                  <tr>
+                    <th class="ps-4">User Details</th>
+                    <th>Role</th>
+                    <th>Additional Info</th>
+                    <th>Registered</th>
+                    <th class="pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTable">
+                  <tr>
+                    <td colspan="5" class="text-center py-5">
+                      <div class="spinner-border-custom"></div>
+                      <p class="text-muted mt-2">Loading users...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auctions Tab -->
+      <div id="auctions-tab" class="tab-content-section">
+        <div class="mb-3">
+          <button class="filter-btn active" onclick="filterAuctions('all')">
+            All
+          </button>
+          <button class="filter-btn" onclick="filterAuctions('live')">
+            Live
+          </button>
+          <button class="filter-btn" onclick="filterAuctions('completed')">
+            Completed
+          </button>
+          <button class="filter-btn" onclick="filterAuctions('expired')">
+            Expired
+          </button>
+        </div>
+
+        <div id="auctionsGrid" class="row g-3">
+          <div class="col-12 text-center py-5">
+            <div class="spinner-border-custom"></div>
+            <p class="text-muted mt-2">Loading auctions...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions Tab -->
+      <div id="transactions-tab" class="tab-content-section">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-light">
+                  <tr>
+                    <th class="ps-4">Transaction ID</th>
+                    <th>Farmer</th>
+                    <th>Trader</th>
+                    <th>Auction</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th class="pe-4">Date</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                  <tr>
+                    <td colspan="7" class="text-center py-5">
+                      <div class="spinner-border-custom"></div>
+                      <p class="text-muted mt-2">Loading transactions...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -109,7 +273,32 @@
     <script src="js/main.js"></script>
     <script>
       requireAuth("admin");
+
+      let allAuctions = [];
+      let currentFilter = "all";
+
       loadStats();
+      loadPendingUsers();
+
+      // Tab switching
+      function switchTab(tabName) {
+        // Update buttons
+        document
+          .querySelectorAll(".tab-button")
+          .forEach((btn) => btn.classList.remove("active"));
+        event.target.closest(".tab-button").classList.add("active");
+
+        // Update content
+        document
+          .querySelectorAll(".tab-content-section")
+          .forEach((section) => section.classList.remove("active"));
+        document.getElementById(`${tabName}-tab`).classList.add("active");
+
+        // Load data for tab
+        if (tabName === "users") loadPendingUsers();
+        if (tabName === "auctions") loadAllAuctions();
+        if (tabName === "transactions") loadTransactions();
+      }
 
       async function loadStats() {
         try {
@@ -117,13 +306,22 @@
           if (res.ok) {
             const s = await res.json();
             document.getElementById("admStatAuctions").innerText =
-              s.totalAuctions;
+              s.totalAuctions || 0;
             document.getElementById("admStatVolume").innerText =
-              "₹" + s.tradeVolume;
-            document.getElementById("admStatUsers").innerText = s.activeUsers;
+              "₹" + (s.tradeVolume || 0);
+            document.getElementById("admStatUsers").innerText =
+              s.activeUsers || 0;
             document.getElementById("admStatPending").innerText =
-              s.pendingUsers;
-            document.getElementById("pendingCount").innerText = s.pendingUsers;
+              s.pendingUsers || 0;
+            document.getElementById("pendingBadge").innerText =
+              s.pendingUsers || 0;
+
+            // Additional stats
+            document.getElementById("totalFarmers").innerText =
+              s.totalFarmers || 0;
+            document.getElementById("totalTraders").innerText =
+              s.totalTraders || 0;
+            document.getElementById("totalBids").innerText = s.totalBids || 0;
           }
         } catch (e) {
           console.error("Stats error", e);
@@ -135,36 +333,194 @@
           const res = await fetchWithAuth(`${API_URL}/admin/pending-users`);
           const users = await res.json();
 
-          document.getElementById("pendingCount").innerText = users.length;
+          const count = users.length;
+          document.getElementById("pendingBadge").innerText = count;
+
+          const alert = document.getElementById("pendingAlert");
+          const message = document.getElementById("pendingMessage");
+          if (count === 0) {
+            alert.className =
+              "alert alert-success d-flex align-items-center mb-4";
+            message.innerText = "No pending user approvals";
+          } else {
+            alert.className =
+              "alert alert-warning d-flex align-items-center mb-4";
+            message.innerText = `${count} user${count > 1 ? "s" : ""} waiting for approval`;
+          }
+
           const tbody = document.getElementById("usersTable");
           tbody.innerHTML = "";
 
           if (users.length === 0) {
-            tbody.innerHTML =
-              '<tr><td colspan="4" class="text-center py-4 text-muted">No pending approvals</td></tr>';
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5" class="text-center py-5 text-muted">
+                  <i class="fas fa-check-circle fa-3x mb-3" style="color: var(--primary-color);"></i>
+                  <p>No pending approvals</p>
+                </td>
+              </tr>`;
             return;
           }
 
           users.forEach((user) => {
             const detail =
               user.role === "farmer"
-                ? user.farmLocation
-                : `Lic: ${user.apmcLicense}`;
+                ? `<i class="fas fa-map-marker-alt me-1"></i> ${user.farmLocation || "N/A"}`
+                : `<i class="fas fa-id-card me-1"></i> ${user.apmcLicense || "N/A"}`;
+
+            const date = user.created_at
+              ? new Date(user.created_at).toLocaleDateString()
+              : "N/A";
+
             tbody.innerHTML += `
-                        <tr>
-                            <td class="ps-4">
-                                <div class="fw-bold">${user.name}</div>
-                                <div class="small text-muted">${user.email}</div>
-                            </td>
-                            <td><span class="badge bg-secondary">${user.role}</span></td>
-                            <td>${detail || "N/A"}</td>
-                            <td>
-                                <button class="btn btn-sm btn-success me-2" onclick="approveUser(${user.id})">Approve</button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="rejectUser(${user.id})">Reject</button>
-                            </td>
-                        </tr>
-                    `;
+              <tr>
+                <td class="ps-4">
+                  <div class="fw-bold">${user.name}</div>
+                  <div class="small text-muted">${user.email}</div>
+                </td>
+                <td>
+                  <span class="badge ${user.role === "farmer" ? "bg-success" : "bg-info"}">
+                    ${user.role}
+                  </span>
+                </td>
+                <td class="small">${detail}</td>
+                <td class="text-muted small">${date}</td>
+                <td class="pe-4">
+                  <button class="btn btn-sm btn-success me-2" onclick="approveUser(${user.id})">
+                    <i class="fas fa-check me-1"></i>Approve
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" onclick="rejectUser(${user.id})">
+                    <i class="fas fa-times me-1"></i>Reject
+                  </button>
+                </td>
+              </tr>
+            `;
           });
+        } catch (e) {
+          console.error(e);
+          document.getElementById("usersTable").innerHTML = `
+            <tr>
+              <td colspan="5" class="text-center py-5 text-danger">
+                <i class="fas fa-exclamation-circle fa-3x mb-3"></i>
+                <p>Error loading users</p>
+              </td>
+            </tr>`;
+        }
+      }
+
+      async function loadAllAuctions() {
+        try {
+          const res = await fetch(`${API_URL}/products`);
+          if (!res.ok) throw new Error("Failed to fetch");
+          allAuctions = await res.json();
+          renderAuctions();
+        } catch (e) {
+          console.error(e);
+          document.getElementById("auctionsGrid").innerHTML = `
+            <div class="col-12 text-center py-5 text-danger">
+              <i class="fas fa-exclamation-circle fa-3x mb-3"></i>
+              <p>Error loading auctions</p>
+            </div>`;
+        }
+      }
+
+      function getAuctionStatus(endTime) {
+        if (!endTime) return "EXPIRED";
+        const now = new Date();
+        const end = new Date(endTime);
+        const hoursLeft = (end - now) / (1000 * 60 * 60);
+
+        if (hoursLeft <= 0) return "EXPIRED";
+        if (hoursLeft <= 24) return "CLOSING SOON";
+        return "LIVE";
+      }
+
+      function filterAuctions(filter) {
+        currentFilter = filter;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        event.target.classList.add("active");
+        renderAuctions();
+      }
+
+      function renderAuctions() {
+        let filtered = allAuctions;
+
+        if (currentFilter !== "all") {
+          filtered = allAuctions.filter((auction) => {
+            const status = getAuctionStatus(auction.end_time);
+            if (currentFilter === "live")
+              return status === "LIVE" || status === "CLOSING SOON";
+            if (currentFilter === "completed") return auction.winner_id != null;
+            if (currentFilter === "expired") return status === "EXPIRED";
+            return true;
+          });
+        }
+
+        const grid = document.getElementById("auctionsGrid");
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-12 text-center py-5 text-muted">
+              <i class="fas fa-gavel fa-3x mb-3"></i>
+              <p>No auctions found</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = "";
+        filtered.forEach((auction) => {
+          const status = getAuctionStatus(auction.end_time);
+          const statusClass =
+            status === "LIVE"
+              ? "status-live"
+              : status === "CLOSING SOON"
+                ? "status-closing-soon"
+                : "status-closed";
+
+          grid.innerHTML += `
+            <div class="col-md-4">
+              <div class="auction-card ${statusClass}">
+                <div class="position-relative">
+                  <img src="${auction.image_url || "https://via.placeholder.com/400x250?text=Arecanut"}" 
+                       class="auction-image" 
+                       alt="${auction.variety || auction.name}">
+                  <span class="badge-${statusClass.replace("status-", "")} position-absolute" style="top: 12px; right: 12px;">
+                    ${status}
+                  </span>
+                </div>
+                <div class="auction-content">
+                  <h5 class="fw-bold mb-2">${auction.variety || auction.name}</h5>
+                  <div class="small text-muted mb-2">
+                    <i class="fas fa-user me-1"></i>Farmer ID: ${auction.farmer_id}
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <div>
+                      <div class="text-muted small">Current Bid</div>
+                      <div class="fw-bold text-success">₹${auction.current_bid || auction.base_price}</div>
+                    </div>
+                    <button class="btn btn-sm btn-danger" onclick="terminateAuction(${auction.id})" ${status === "EXPIRED" ? "disabled" : ""}>
+                      <i class="fas fa-ban me-1"></i>Terminate
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        });
+      }
+
+      async function loadTransactions() {
+        try {
+          // Mock data for now - replace with actual endpoint
+          const tbody = document.getElementById("transactionsTable");
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="fas fa-receipt fa-3x mb-3"></i>
+                <p>No transactions yet</p>
+              </td>
+            </tr>`;
         } catch (e) {
           console.error(e);
         }
@@ -172,21 +528,51 @@
 
       async function approveUser(id) {
         if (!confirm("Approve this user?")) return;
-        const res = await fetchWithAuth(`${API_URL}/admin/approve/${id}`, {
-          method: "PUT",
-        });
-        if (res.ok) loadPendingUsers();
+        try {
+          const res = await fetchWithAuth(`${API_URL}/admin/approve/${id}`, {
+            method: "PUT",
+          });
+          if (res.ok) {
+            await loadPendingUsers();
+            await loadStats();
+          } else {
+            alert("Failed to approve user");
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error approving user");
+        }
       }
 
       async function rejectUser(id) {
-        if (!confirm("Reject (and delete) this user?")) return;
-        const res = await fetchWithAuth(`${API_URL}/admin/reject/${id}`, {
-          method: "DELETE",
-        });
-        if (res.ok) loadPendingUsers();
+        if (!confirm("Reject and delete this user?")) return;
+        try {
+          const res = await fetchWithAuth(`${API_URL}/admin/reject/${id}`, {
+            method: "DELETE",
+          });
+          if (res.ok) {
+            await loadPendingUsers();
+            await loadStats();
+          } else {
+            alert("Failed to reject user");
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error rejecting user");
+        }
       }
 
-      loadPendingUsers();
+      async function terminateAuction(id) {
+        if (!confirm("Terminate this auction? This action cannot be undone."))
+          return;
+        try {
+          // Add terminate endpoint call here
+          alert("Auction termination feature coming soon");
+        } catch (e) {
+          console.error(e);
+          alert("Error terminating auction");
+        }
+      }
     </script>
   </body>
 </html>

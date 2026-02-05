@@ -2,27 +2,46 @@ const db = require("../config/db.config");
 
 exports.createAuction = async (req, res) => {
   try {
-    const { name, quality, basePrice, quantity, location } = req.body;
+    const {
+      variety,
+      quality,
+      qualityGrade,
+      basePrice,
+      quantity,
+      location,
+      endTime,
+      image,
+    } = req.body;
     const farmerId = req.user.id;
 
-    // Use default image
-    const imageUrl = "https://via.placeholder.com/300x200?text=Fresh+Arecanut";
+    // Use provided image or default
+    const imageUrl =
+      image || "https://via.placeholder.com/300x200?text=Fresh+Arecanut";
+
+    // Accept both 'quality' and 'qualityGrade' for backwards compatibility
+    const grade = qualityGrade || quality;
+
+    // If endTime is provided, use it; otherwise calculate it
+    const auctionEndTime = endTime
+      ? new Date(endTime)
+      : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
     // Mapped to existing Auctions table
     await db.query(
       `
             INSERT INTO Auctions (variety, qualityGrade, basePrice, quantity, currentHighestBid, image, farmerId, location, endTime, status, createdAt, updatedAt)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY), 'active', NOW(), NOW())
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW(), NOW())
         `,
       [
-        name,
-        quality,
+        variety,
+        grade,
         basePrice,
         quantity,
         basePrice,
         imageUrl,
         farmerId,
         location || "Karnataka",
+        auctionEndTime,
       ],
     );
 

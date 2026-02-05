@@ -2,25 +2,231 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Auction Detail - ArecaAuction</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auction Details - ArecaAuction</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .info-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+      }
+      .info-value {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+      }
+      .bid-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        background: #fafafa;
+      }
+      .bid-card:hover {
+        background: #f3f4f6;
+      }
+    </style>
   </head>
   <body class="bg-light">
-    <nav class="mb-4 navbar navbar-dark bg-success">
-      <div class="container">
-        <a class="navbar-brand" href="#" onclick="history.back()"
-          >&larr; Back to Dashboard</a
+    <!-- Navbar -->
+    <nav class="navbar navbar-light bg-white shadow-sm">
+      <div class="container-fluid">
+        <button class="btn btn-link text-decoration-none" onclick="goBack()">
+          <i class="fas fa-arrow-left me-2"></i>Back
+        </button>
+        <a
+          class="navbar-brand font-heading fw-bold fs-4 mx-auto"
+          style="color: var(--primary-color)"
         >
+          ArecaAuction
+        </a>
+        <span class="text-muted" id="userName"></span>
       </div>
     </nav>
 
-    <div class="container">
-      <div id="auctionDetail" class="p-4 shadow card">
-        <div class="text-center">Loading...</div>
+    <div class="container py-4">
+      <!-- Loading State -->
+      <div id="loadingState" class="text-center py-5">
+        <div class="spinner-border-custom"></div>
+        <p class="text-muted mt-2">Loading auction details...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="d-none">
+        <div class="alert alert-danger d-flex align-items-center">
+          <i class="fas fa-exclamation-circle fa-2x me-3"></i>
+          <div>
+            <h5 class="alert-heading mb-1">Auction Not Found</h5>
+            <p class="mb-0">
+              The auction you're looking for doesn't exist or has been removed.
+            </p>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="goBack()">
+          <i class="fas fa-arrow-left me-2"></i>Go Back
+        </button>
+      </div>
+
+      <!-- Auction Details -->
+      <div id="auctionContent" class="d-none">
+        <div class="row g-4">
+          <!-- Left Column: Image and Basic Info -->
+          <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+              <img
+                id="auctionImage"
+                src=""
+                class="card-img-top"
+                alt="Auction"
+                style="
+                  height: 350px;
+                  object-fit: cover;
+                  border-radius: 8px 8px 0 0;
+                "
+              />
+              <div class="card-body">
+                <div
+                  class="d-flex justify-content-between align-items-start mb-3"
+                >
+                  <div>
+                    <h3 class="fw-bold mb-1" id="auctionVariety"></h3>
+                    <span
+                      id="qualityBadge"
+                      class="badge bg-light text-dark"
+                    ></span>
+                  </div>
+                  <span id="statusBadge" class="badge"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <div class="info-label">
+                      <i class="fas fa-weight me-1"></i>Quantity
+                    </div>
+                    <div class="info-value" id="auctionQuantity"></div>
+                  </div>
+                  <div class="col-6">
+                    <div class="info-label">
+                      <i class="fas fa-map-marker-alt me-1"></i>Location
+                    </div>
+                    <div class="info-value" id="auctionLocation"></div>
+                  </div>
+                  <div class="col-6">
+                    <div class="info-label">
+                      <i class="fas fa-clock me-1"></i>Time Left
+                    </div>
+                    <div class="info-value" id="auctionTimeLeft"></div>
+                  </div>
+                  <div class="col-6">
+                    <div class="info-label">
+                      <i class="fas fa-calendar me-1"></i>Ends At
+                    </div>
+                    <div class="info-value small" id="auctionEndTime"></div>
+                  </div>
+                </div>
+
+                <div class="border-top pt-3">
+                  <div class="info-label">Base Price</div>
+                  <div class="text-muted fs-5">
+                    ₹<span id="basePrice"></span>/Qtl
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Bidding Section -->
+          <div class="col-lg-7">
+            <!-- Current Bid Card -->
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">
+                  <i class="fas fa-gavel text-primary me-2"></i>
+                  Current Bid
+                </h5>
+                <div class="p-4 bg-light rounded text-center mb-3">
+                  <div class="text-muted mb-1">Highest Bid</div>
+                  <div class="display-4 fw-bold text-success">
+                    ₹<span id="currentBid"></span>
+                  </div>
+                  <div class="small text-muted">/Quintal</div>
+                </div>
+
+                <!-- Trader: Place Bid Form -->
+                <div id="traderBidSection" class="d-none">
+                  <div class="alert alert-info d-flex align-items-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <span>Minimum bid: ₹<span id="minBid"></span></span>
+                  </div>
+                  <div class="input-group mb-3">
+                    <span class="input-group-text">₹</span>
+                    <input
+                      type="number"
+                      class="form-control form-control-lg"
+                      id="bidAmount"
+                      placeholder="Enter your bid amount"
+                    />
+                    <span class="input-group-text">/Qtl</span>
+                  </div>
+                  <button
+                    class="btn btn-primary btn-lg w-100"
+                    onclick="submitBid()"
+                  >
+                    <i class="fas fa-gavel me-2"></i>Place Bid
+                  </button>
+                </div>
+
+                <!-- Admin: Terminate Button -->
+                <div id="adminSection" class="d-none">
+                  <button
+                    class="btn btn-danger btn-lg w-100"
+                    onclick="terminateAuction()"
+                  >
+                    <i class="fas fa-ban me-2"></i>Terminate Auction
+                  </button>
+                </div>
+
+                <!-- Expired Message -->
+                <div id="expiredMessage" class="d-none">
+                  <div class="alert alert-warning text-center">
+                    <i class="fas fa-clock me-2"></i>
+                    This auction has ended
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bid History -->
+            <div class="card shadow-sm border-0">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">
+                  <i class="fas fa-history text-primary me-2"></i>
+                  Recent Bids
+                </h5>
+                <div id="bidHistory">
+                  <p class="text-muted text-center py-4">
+                    No bids yet. Be the first to bid!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -30,77 +236,209 @@
       const auctionId = urlParams.get("id");
       const user = JSON.parse(localStorage.getItem("user"));
 
-      if (!auctionId) {
-        alert("No auction ID provided");
-        window.location.href = "index.html";
+      if (!user) {
+        window.location.href = "login.html";
       }
 
-      async function loadDetail() {
+      document.getElementById("userName").innerText = user.name;
+
+      if (!auctionId) {
+        showError();
+      } else {
+        loadAuctionDetails();
+      }
+
+      function goBack() {
+        history.back();
+      }
+
+      function showError() {
+        document.getElementById("loadingState").classList.add("d-none");
+        document.getElementById("errorState").classList.remove("d-none");
+      }
+
+      async function loadAuctionDetails() {
         try {
-          // We'll reuse the generic products endpoint or create a specific one
-          // Assuming we added getAuctionById to auction routes or similar
-          // For now, let's just fetch all and filter client-side if specific endpoint isn't exposed perfectly
-          // BUT better to add the route. Let's assume /api/products/:id works (we need to add it)
           const res = await fetch(`${API_URL}/products/${auctionId}`);
           if (!res.ok) throw new Error("Failed to load");
-          const product = await res.json();
 
-          let actionButton = "";
-          if (user.role === "trader") {
-            actionButton = `<button onclick="placeBid(${product.id})" class="btn btn-lg btn-success w-100">Place Bid</button>`;
-          } else if (user.role === "admin") {
-            actionButton = `<button onclick="terminateAuction(${product.id})" class="btn btn-lg btn-danger w-100">Terminate Auction</button>`;
+          const auction = await res.json();
+
+          // Hide loading, show content
+          document.getElementById("loadingState").classList.add("d-none");
+          document.getElementById("auctionContent").classList.remove("d-none");
+
+          // Fill in auction details
+          document.getElementById("auctionImage").src =
+            auction.image_url ||
+            "https://via.placeholder.com/400x350?text=Arecanut";
+          document.getElementById("auctionVariety").innerText =
+            auction.variety || auction.name;
+          document.getElementById("qualityBadge").innerText =
+            auction.quality_grade || auction.quality;
+          document.getElementById("auctionQuantity").innerText =
+            (auction.quantity || "N/A") + " Qtl";
+          document.getElementById("auctionLocation").innerText =
+            auction.location || "Not specified";
+          document.getElementById("basePrice").innerText = auction.base_price;
+          document.getElementById("currentBid").innerText =
+            auction.current_bid || auction.base_price;
+
+          // Status and time
+          const status = getAuctionStatus(auction.end_time);
+          const statusBadge = document.getElementById("statusBadge");
+          if (status === "LIVE") {
+            statusBadge.className = "badge badge-live";
+            statusBadge.innerText = "LIVE";
+          } else if (status === "CLOSING SOON") {
+            statusBadge.className = "badge badge-closing-soon";
+            statusBadge.innerText = "CLOSING SOON";
+          } else {
+            statusBadge.className = "badge badge-closed";
+            statusBadge.innerText = "EXPIRED";
           }
 
-          document.getElementById("auctionDetail").innerHTML = `
-                    <div class="row">
-                        <div class="col-md-6">
-                            <img src="${product.image_url}" class="rounded img-fluid" alt="${product.name}">
-                        </div>
-                        <div class="col-md-6">
-                            <h2>${product.name}</h2>
-                            <span class="mb-3 badge bg-secondary">${product.quality}</span>
-                            
-                            <div class="p-3 mb-4 border rounded bg-light">
-                                <small class="text-muted">Current Highest Bid</small>
-                                <div class="display-4 fw-bold text-success">₹${product.current_bid}</div>
-                                <small>Base Price: ₹${product.base_price}</small>
-                            </div>
+          document.getElementById("auctionTimeLeft").innerText =
+            getTimeRemaining(auction.end_time);
+          if (auction.end_time) {
+            const endDate = new Date(auction.end_time);
+            document.getElementById("auctionEndTime").innerText =
+              endDate.toLocaleString();
+          }
 
-                            ${actionButton}
-                        </div>
-                    </div>
-                `;
+          // Show appropriate action section
+          const isExpired = status === "EXPIRED";
+
+          if (isExpired) {
+            document
+              .getElementById("expiredMessage")
+              .classList.remove("d-none");
+          } else if (user.role === "trader") {
+            document
+              .getElementById("traderBidSection")
+              .classList.remove("d-none");
+            const minBid =
+              parseFloat(auction.current_bid || auction.base_price) + 1;
+            document.getElementById("minBid").innerText = minBid;
+            document.getElementById("bidAmount").min = minBid;
+          } else if (user.role === "admin") {
+            document.getElementById("adminSection").classList.remove("d-none");
+          }
+
+          // Load bid history
+          loadBidHistory();
         } catch (e) {
-          document.getElementById("auctionDetail").innerHTML =
-            '<div class="alert alert-danger">Auction not found.</div>';
+          console.error(e);
+          showError();
         }
       }
 
-      async function terminateAuction(id) {
-        if (!confirm("Terminate this auction?")) return;
-        const res = await fetchWithAuth(`${API_URL}/admin/terminate/${id}`, {
-          method: "PUT",
-        });
-        if (res.ok) {
-          alert("Auction Terminated");
-          history.back();
+      function getAuctionStatus(endTime) {
+        if (!endTime) return "EXPIRED";
+        const now = new Date();
+        const end = new Date(endTime);
+        const hoursLeft = (end - now) / (1000 * 60 * 60);
+
+        if (hoursLeft <= 0) return "EXPIRED";
+        if (hoursLeft <= 24) return "CLOSING SOON";
+        return "LIVE";
+      }
+
+      function getTimeRemaining(endTime) {
+        if (!endTime) return "Ended";
+        const now = new Date();
+        const end = new Date(endTime);
+        const diff = end - now;
+
+        if (diff <= 0) return "Ended";
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor(
+          (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+        );
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+        if (days > 0) return `${days}d ${hours}h`;
+        if (hours > 0) return `${hours}h ${minutes}m`;
+        return `${minutes}m`;
+      }
+
+      async function loadBidHistory() {
+        try {
+          // This endpoint needs to be created on backend: /api/products/:id/bids
+          // For now, show placeholder
+          const historyDiv = document.getElementById("bidHistory");
+          historyDiv.innerHTML = `
+            <p class="text-muted text-center py-4">
+              <i class="fas fa-history fa-2x mb-2 d-block"></i>
+              No bids yet. Be the first to bid!
+            </p>`;
+        } catch (e) {
+          console.error(e);
         }
       }
 
-      // placeBid logic is already in dashboard-trader, could be moved to main.js to share
-      async function placeBid(id) {
-        const amount = prompt("Enter bid amount:");
-        if (!amount) return;
-        // reuse endpoint
-        await fetchWithAuth(`${API_URL}/bid`, {
-          method: "POST",
-          body: JSON.stringify({ productId: id, bidAmount: amount }),
-        });
-        loadDetail();
+      async function submitBid() {
+        const amount = document.getElementById("bidAmount").value;
+        const minBid = parseFloat(document.getElementById("minBid").innerText);
+
+        if (!amount || parseFloat(amount) < minBid) {
+          alert(`Please enter a bid amount of at least ₹${minBid}`);
+          return;
+        }
+
+        try {
+          const res = await fetchWithAuth(`${API_URL}/bid`, {
+            method: "POST",
+            body: JSON.stringify({
+              productId: parseInt(auctionId),
+              bidAmount: parseFloat(amount),
+            }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            alert("Bid placed successfully!");
+            document.getElementById("bidAmount").value = "";
+            await loadAuctionDetails();
+          } else {
+            alert(data.error || "Failed to place bid");
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error placing bid. Please try again.");
+        }
       }
 
-      loadDetail();
+      async function terminateAuction() {
+        if (
+          !confirm(
+            "Are you sure you want to terminate this auction? This action cannot be undone.",
+          )
+        ) {
+          return;
+        }
+
+        try {
+          const res = await fetchWithAuth(
+            `${API_URL}/admin/terminate/${auctionId}`,
+            {
+              method: "PUT",
+            },
+          );
+
+          if (res.ok) {
+            alert("Auction terminated successfully");
+            goBack();
+          } else {
+            alert("Failed to terminate auction");
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error terminating auction");
+        }
+      }
     </script>
   </body>
 </html>

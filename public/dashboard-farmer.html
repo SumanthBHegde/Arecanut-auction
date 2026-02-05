@@ -1,127 +1,362 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Farmer Dashboard - ArecaAuction</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body class="bg-light">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="bg-light">
     <!-- Navbar -->
     <nav class="navbar navbar-dark bg-success mb-4">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#">ArecaAuction Farmer</a>
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-white" id="userName"></span>
-                <button onclick="logout()" class="btn btn-outline-light btn-sm">Logout</button>
-            </div>
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="#">ArecaAuction Farmer</a>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-white" id="userName"></span>
+          <button onclick="logout()" class="btn btn-outline-light btn-sm">
+            Logout
+          </button>
         </div>
+      </div>
     </nav>
 
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>My Auctions</h2>
-            <a href="create-auction.html" class="btn btn-warning fw-bold text-dark">+ Create New Auction</a>
-        <!-- Stats -->
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div class="card p-3 border-0 shadow-sm">
-                    <h6 class="text-muted">Total Auctions</h6>
-                    <h3 id="statTotal">0</h3>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card p-3 border-0 shadow-sm">
-                    <h6 class="text-muted">Active</h6>
-                    <h3 class="text-success" id="statActive">0</h3>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card p-3 border-0 shadow-sm">
-                    <h6 class="text-muted">Completed</h6>
-                    <h3 class="text-primary" id="statCompleted">0</h3>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card p-3 border-0 shadow-sm">
-                    <h6 class="text-muted">Revenue</h6>
-                    <h3 class="text-warning" id="statRevenue">₹0</h3>
-                </div>
-            </div>
-        </div>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="font-heading fw-bold">My Auctions</h2>
+        <a
+          href="create-auction.html"
+          class="btn btn-secondary fw-bold text-white rounded-pill px-4"
+        >
+          <i class="fas fa-plus me-2"></i>Create New Auction
+        </a>
+      </div>
 
-        <!-- Auctions List -->
-        <div id="auctionList" class="row">
-            <div class="col-12 text-center py-5">
-                <div class="spinner-border text-success" role="status"></div>
-                <p>Loading auctions...</p>
+      <!-- Stats Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted small mb-1">Total Auctions</p>
+                <h3 class="mb-0 fw-bold" id="statTotal">0</h3>
+              </div>
+              <i class="fas fa-box fa-2x" style="color: #3b82f6"></i>
             </div>
+          </div>
         </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted small mb-1">Active</p>
+                <h3 class="mb-0 fw-bold text-success" id="statActive">0</h3>
+              </div>
+              <i class="fas fa-chart-line fa-2x text-success"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted small mb-1">Completed</p>
+                <h3
+                  class="mb-0 fw-bold"
+                  style="color: #3b82f6"
+                  id="statCompleted"
+                >
+                  0
+                </h3>
+              </div>
+              <i class="fas fa-box fa-2x" style="color: #3b82f6"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted small mb-1">Total Revenue</p>
+                <h3
+                  class="mb-0 fw-bold"
+                  style="color: #d97706"
+                  id="statRevenue"
+                >
+                  ₹0
+                </h3>
+              </div>
+              <i class="fas fa-dollar-sign fa-2x" style="color: #d97706"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="d-flex gap-2 mb-4">
+        <button
+          class="filter-btn active"
+          onclick="filterAuctions('all')"
+          id="filterAll"
+        >
+          All (<span id="countAll">0</span>)
+        </button>
+        <button
+          class="filter-btn"
+          onclick="filterAuctions('active')"
+          id="filterActive"
+          style="border-color: #22c55e"
+        >
+          Live (<span id="countActive">0</span>)
+        </button>
+        <button
+          class="filter-btn"
+          onclick="filterAuctions('completed')"
+          id="filterCompleted"
+          style="border-color: #3b82f6"
+        >
+          Completed (<span id="countCompleted">0</span>)
+        </button>
+        <button
+          class="filter-btn"
+          onclick="filterAuctions('closed')"
+          id="filterClosed"
+          style="border-color: #6b7280"
+        >
+          Closed (<span id="countClosed">0</span>)
+        </button>
+      </div>
+
+      <!-- Auctions Grid -->
+      <div
+        id="emptyState"
+        class="text-center py-5 bg-white rounded-3 border d-none"
+      >
+        <i class="fas fa-box fa-4x text-muted mb-3"></i>
+        <p class="text-muted mb-4" id="emptyMessage">
+          You haven't listed any auctions yet.
+        </p>
+        <a href="create-auction.html" class="btn btn-primary fw-bold"
+          >Create your first auction</a
+        >
+      </div>
+
+      <div id="loadingState" class="text-center py-5">
+        <div class="spinner-border spinner-border-custom" role="status"></div>
+        <p class="text-muted mt-3">Loading your auctions...</p>
+      </div>
+
+      <div id="auctionList" class="row g-4 d-none"></div>
     </div>
 
     <script src="js/main.js"></script>
     <script>
-        const user = requireAuth('farmer');
-        document.getElementById('userName').textContent = user.name;
-        
-        loadStats();
-        async function loadStats() {
-            try {
-                const res = await fetchWithAuth(`${API_URL}/stats/farmer`);
-                if(res.ok) {
-                    const stats = await res.json();
-                    document.getElementById('statTotal').innerText = stats.total;
-                    document.getElementById('statActive').innerText = stats.active;
-                    document.getElementById('statCompleted').innerText = stats.completed;
-                    document.getElementById('statRevenue').innerText = '₹' + stats.revenue;
-                }
-            } catch(e) { console.error('Stats load failed', e); }
+      const user = requireAuth("farmer");
+      document.getElementById("userName").textContent = user.name;
+
+      let allAuctions = [];
+      let currentFilter = "all";
+
+      async function loadData() {
+        try {
+          const res = await fetchWithAuth(`${API_URL}/farmer/my-auctions`);
+          allAuctions = await res.json();
+
+          updateStats();
+          renderAuctions();
+
+          document.getElementById("loadingState").classList.add("d-none");
+        } catch (e) {
+          console.error(e);
+          document.getElementById("loadingState").innerHTML =
+            '<p class="text-danger">Error loading auctions</p>';
+        }
+      }
+
+      function updateStats() {
+        const total = allAuctions.length;
+        const active = allAuctions.filter((a) => a.status === "active").length;
+        const completed = allAuctions.filter(
+          (a) => a.status === "completed",
+        ).length;
+        const closed = allAuctions.filter((a) => a.status === "closed").length;
+        const revenue = allAuctions
+          .filter((a) => a.status === "completed")
+          .reduce((sum, a) => sum + (a.current_bid || 0), 0);
+
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statActive").textContent = active;
+        document.getElementById("statCompleted").textContent = completed;
+        document.getElementById("statRevenue").textContent =
+          "₹" + (revenue / 1000).toFixed(1) + "K";
+
+        document.getElementById("countAll").textContent = total;
+        document.getElementById("countActive").textContent = active;
+        document.getElementById("countCompleted").textContent = completed;
+        document.getElementById("countClosed").textContent = closed;
+      }
+
+      function filterAuctions(filter) {
+        currentFilter = filter;
+
+        // Update button states
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .getElementById(
+            "filter" + filter.charAt(0).toUpperCase() + filter.slice(1),
+          )
+          .classList.add("active");
+
+        renderAuctions();
+      }
+
+      function getAuctionStatus(auction) {
+        if (auction.status === "closed" || auction.status === "completed") {
+          return {
+            class: "status-closed",
+            badge: "badge-closed",
+            text: auction.status.toUpperCase(),
+            icon: "⚫",
+          };
         }
 
-        async function loadData() {
-            try {
-                // Fetch only THIS user's auctions using protected endpoint
-                const res = await fetchWithAuth(`${API_URL}/farmer/my-auctions`); 
-                const allProducts = await res.json();
-                
-                // Client side filter for demo (in real app, server should filter by userId)
-                // Assuming currently all products are visible, we'll just show them
-                
-                // const stats = {
-                //    total: allProducts.length,
-                //    active: allProducts.filter(p => !p.isClosed).length, // simplified logic
-                //    completed: 0
-                // };
+        const now = new Date();
+        const endTime = new Date(auction.endTime);
+        const hoursRemaining = (endTime - now) / (1000 * 60 * 60);
 
-                // document.getElementById('statTotal').innerText = stats.total;
-                // document.getElementById('statActive').innerText = stats.active;
+        if (hoursRemaining <= 0) {
+          return {
+            class: "status-closed",
+            badge: "badge-closed",
+            text: "EXPIRED",
+            icon: "⚫",
+          };
+        }
 
-                const list = document.getElementById('auctionList');
-                list.innerHTML = '';
+        if (hoursRemaining < 24) {
+          const hours = Math.floor(hoursRemaining);
+          const minutes = Math.floor((hoursRemaining % 1) * 60);
+          return {
+            class: "status-closing-soon",
+            badge: "badge-closing-soon",
+            text: "CLOSING SOON",
+            icon: "🟡",
+            timeRemaining: `${hours}h ${minutes}m remaining`,
+          };
+        }
 
-                allProducts.forEach(p => {
-                    list.innerHTML += `
-                        <div class="col-md-4 mb-3">
-                            <div class="card h-100 shadow-sm">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between mb-2">
-                                        <h5 class="card-title">${p.name}</h5>
-                                        <span class="badge bg-success">${p.quality}</span>
+        const days = Math.floor(hoursRemaining / 24);
+        const hours = Math.floor(hoursRemaining % 24);
+        return {
+          class: "status-live",
+          badge: "badge-live",
+          text: "LIVE",
+          icon: "🟢",
+          timeRemaining: `${days}d ${hours}h remaining`,
+        };
+      }
+
+      function renderAuctions() {
+        const filtered =
+          currentFilter === "all"
+            ? allAuctions
+            : allAuctions.filter((a) => a.status === currentFilter);
+
+        const list = document.getElementById("auctionList");
+        const emptyState = document.getElementById("emptyState");
+
+        if (filtered.length === 0) {
+          list.classList.add("d-none");
+          emptyState.classList.remove("d-none");
+          document.getElementById("emptyMessage").textContent =
+            currentFilter === "all"
+              ? "You haven't listed any auctions yet."
+              : `No ${currentFilter} auctions found.`;
+        } else {
+          emptyState.classList.add("d-none");
+          list.classList.remove("d-none");
+
+          list.innerHTML = filtered
+            .map((auction) => {
+              const status = getAuctionStatus(auction);
+              const endDate = new Date(auction.endTime).toLocaleString();
+
+              return `
+                        <div class="col-md-4">
+                            <div class="auction-card ${status.class}">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">${auction.name || auction.variety}</h5>
+                                        <div class="d-flex gap-2 text-muted small">
+                                            <span><i class="fas fa-box"></i> ${auction.quantity} KG</span>
+                                            <span>•</span>
+                                            <span><i class="fas fa-award"></i> Grade ${auction.quality || auction.qualityGrade}</span>
+                                        </div>
                                     </div>
-                                    <p class="mb-1">Base Price: ₹${p.base_price}</p>
-                                    <h4 class="text-success">Current Bid: ₹${p.current_bid}</h4>
+                                    <span class="${status.badge}">${status.icon} ${status.text}</span>
+                                </div>
+                                
+                                <div class="small text-muted mb-2">
+                                    <i class="fas fa-map-marker-alt"></i> ${auction.location || "N/A"}
+                                </div>
+                                
+                                <div class="small text-muted mb-3">
+                                    <i class="fas fa-calendar"></i> Ends: ${endDate}
+                                    ${status.timeRemaining ? `<div class="mt-1">${status.timeRemaining}</div>` : ""}
+                                </div>
+                                
+                                ${
+                                  auction.image_url
+                                    ? `
+                                    <img src="${auction.image_url}" class="w-100 rounded mb-3" style="height: 160px; object-fit: cover;" 
+                                         onerror="this.style.display='none'">
+                                `
+                                    : ""
+                                }
+                                
+                                <div class="border-top pt-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small text-muted">Base Price:</span>
+                                        <span class="fw-bold">₹${(auction.base_price || 0).toLocaleString()}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small text-muted"><i class="fas fa-chart-line"></i> Current Bid:</span>
+                                        <span class="fw-bold text-success fs-5">₹${(auction.current_bid || 0).toLocaleString()}</span>
+                                    </div>
+                                    ${
+                                      auction.current_bid > auction.base_price
+                                        ? `
+                                        <div class="text-end small text-success mt-1">
+                                            +₹${(auction.current_bid - auction.base_price).toLocaleString()} above base
+                                        </div>
+                                    `
+                                        : ""
+                                    }
                                 </div>
                             </div>
                         </div>
                     `;
-                });
-            } catch(e) {
-                console.error(e);
-            }
+            })
+            .join("");
         }
+      }
 
-        loadData();
+      loadData();
     </script>
-</body>
+  </body>
 </html>
